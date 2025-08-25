@@ -26,3 +26,22 @@ export function getURLsFromHTML(htmlBody: string, baseURL: string): string[]{
     }
     return urls;
 }
+
+export async function getHTML(url: string): Promise<void>{
+    try {
+        const response = await fetch(url);
+        if(!response.ok){
+            console.log(`Error: ${response.status} ${response.statusText} on ${url}`);
+            return;
+        }
+        if (!response.headers.get('content-type')?.includes('text/html')){
+            console.log(`${url} is not HTML`);
+            return;
+        }
+        const htmlBody = await response.text();
+        console.log(htmlBody);
+    } catch (error) {
+        console.error(`Error fetching ${url}: ${error}`);
+        return;
+    }
+}
