@@ -27,21 +27,49 @@ export function getURLsFromHTML(htmlBody: string, baseURL: string): string[]{
     return urls;
 }
 
-export async function getHTML(url: string): Promise<void>{
+export async function getHTML(url: string): Promise<string> {
     try {
         const response = await fetch(url);
         if(!response.ok){
             console.log(`Error: ${response.status} ${response.statusText} on ${url}`);
-            return;
+            return '';
         }
         if (!response.headers.get('content-type')?.includes('text/html')){
             console.log(`${url} is not HTML`);
-            return;
+            return '';
         }
         const htmlBody = await response.text();
-        console.log(htmlBody);
+        return htmlBody;
     } catch (error) {
         console.error(`Error fetching ${url}: ${error}`);
-        return;
+        return '';
     }
+}
+
+export async function crawlPage(baseURL: string, currentURL: string, pages: Record<string, number> = {}): Promise<Record<string, number>>{
+    const baseURLObj = new URL(baseURL);
+    const currentURLObj = new URL(currentURL);
+    if(baseURLObj.hostname !== currentURLObj.hostname){
+        return pages;
+    }
+    const normalizedCurrentURL = normalizeURL(currentURL);
+    if(pages[normalizedCurrentURL] > 0){
+        pages[normalizedCurrentURL]++;
+        return pages;
+    } 
+    pages[normalizedCurrentURL] = 1;
+
+    console.log(`Crawling ${currentURL}`);
+    
+    try {
+        const htmlBody = await getHTML(currentURL);
+        const nextURLs = getURLsFromHTML(htmlBody, baseURL);
+        for(const nextURL of nextURLs){
+            pages = await crawlPage(baseURL, nextURL, pages);
+        }
+    } catch (error) {
+        console.error(`Error fetching ${currentURL}: ${error}`);
+    }
+
+    return pages;
 }
