@@ -1,5 +1,5 @@
 import { argv } from "node:process";
-import { normalizeURL, crawlPage } from "./crawl";
+import { normalizeURL, crawlSiteAsync, printReport } from "./crawl";
 async function main(){
     if(argv.length < 3){
         console.log("No website provided");
@@ -16,8 +16,8 @@ async function main(){
     }
     const normalizedURL = normalizeURL(inputURL);
     console.log(`Starting crawl of ${normalizedURL}...`);
-    const pages = await crawlPage(inputURL, inputURL);
-    console.log(pages);
+    const pages = await crawlSiteAsync(inputURL, 10);
+    printReport(pages, inputURL);
 }
 
 main();
